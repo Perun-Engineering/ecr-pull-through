@@ -31,6 +31,12 @@ lifecycle_policy:
             type: "expire"
 ```
 
+## Externally rotated credentials
+
+Set `ignore_secret_changes: true` on a registry if a process outside Terraform rotates its credential, for example a Secrets Manager rotation or a scheduled job. Terraform then writes `username` and `accessToken` only when it creates the secret, and it does not revert a rotated value. The `secret_arns` output gives the ARN of each credentials secret to the rotation process.
+
+A change of `ignore_secret_changes` on an existing registry replaces its secret version. The secret ARN and the pull-through cache rule stay the same.
+
 More details about this module in <a name="blog post"></a> [blog post](https://sirantd.com/aws-and-docker-hub-limits-smart-strategies-for-april-2025-changes-42bd9295cad6)
 
 <!-- BEGIN_TF_DOCS -->
@@ -45,7 +51,7 @@ More details about this module in <a name="blog post"></a> [blog post](https://s
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 5.89.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.75.0 |
 
 ## Modules
 
@@ -67,7 +73,7 @@ More details about this module in <a name="blog post"></a> [blog post](https://s
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_region"></a> [region](#input\_region) | AWS region where we are creating rules | `string` | `""` | no |
-| <a name="input_registries"></a> [registries](#input\_registries) | List of registries to create rules for | <pre>map(object({<br/>    registry                    = string<br/>    username                    = optional(string)<br/>    accessToken                 = optional(string)<br/>    repository_read_access_arns = optional(list(string))<br/>    image_tag_mutability        = optional(string)<br/>    lifecycle_policy = optional(object({<br/>      rules = list(object({<br/>        rulePriority = number<br/>        description  = string<br/>        selection = object({<br/>          tagStatus   = string<br/>          countType   = string<br/>          countNumber = number<br/>        })<br/>        action = object({<br/>          type = string<br/>        })<br/>      }))<br/>    }))<br/>  }))</pre> | n/a | yes |
+| <a name="input_registries"></a> [registries](#input\_registries) | List of registries to create rules for. Set ignore\_secret\_changes to true for a registry whose credential an external process rotates (for example a Secrets Manager rotation). Terraform then writes the credential only once, at creation. A change of this flag replaces the secret version. | <pre>map(object({<br/>    registry                    = string<br/>    username                    = optional(string)<br/>    accessToken                 = optional(string)<br/>    repository_read_access_arns = optional(list(string))<br/>    image_tag_mutability        = optional(string)<br/>    ignore_secret_changes       = optional(bool, false)<br/>    lifecycle_policy = optional(object({<br/>      rules = list(object({<br/>        rulePriority = number<br/>        description  = string<br/>        selection = object({<br/>          tagStatus   = string<br/>          countType   = string<br/>          countNumber = number<br/>        })<br/>        action = object({<br/>          type = string<br/>        })<br/>      }))<br/>    }))<br/>  }))</pre> | n/a | yes |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags that will be assigned to all resources | `map(string)` | `{}` | no |
 
 ## Outputs
@@ -75,4 +81,5 @@ More details about this module in <a name="blog post"></a> [blog post](https://s
 | Name | Description |
 |------|-------------|
 | <a name="output_pull_through_cache_urls"></a> [pull\_through\_cache\_urls](#output\_pull\_through\_cache\_urls) | List of ECR pull-through cache URLs for your images |
+| <a name="output_secret_arns"></a> [secret\_arns](#output\_secret\_arns) | Map of registry name to the ARN of its Secrets Manager credentials secret. Registries without credentials are absent. |
 <!-- END_TF_DOCS -->
