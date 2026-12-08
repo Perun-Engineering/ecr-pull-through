@@ -59,6 +59,7 @@ module "secrets_manager_credentials" {
   description = "${each.key} credentials"
 
   recovery_window_in_days = 0
+  ignore_secret_changes   = each.value.ignore_secret_changes
   secret_string = jsonencode({
     username    = each.value.username
     accessToken = each.value.accessToken

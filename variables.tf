@@ -5,13 +5,14 @@ variable "region" {
 }
 
 variable "registries" {
-  description = "List of registries to create rules for"
+  description = "List of registries to create rules for. Set ignore_secret_changes to true for a registry whose credential an external process rotates (for example a Secrets Manager rotation). Terraform then writes the credential only once, at creation. A change of this flag replaces the secret version."
   type = map(object({
     registry                    = string
     username                    = optional(string)
     accessToken                 = optional(string)
     repository_read_access_arns = optional(list(string))
     image_tag_mutability        = optional(string)
+    ignore_secret_changes       = optional(bool, false)
     lifecycle_policy = optional(object({
       rules = list(object({
         rulePriority = number
